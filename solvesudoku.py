@@ -73,7 +73,7 @@ def end_test(grid):
             columns[j].append(grid[i][j])
             rows[i].append(grid[i][j])
             squares[((i>2)+(i>5))*3+(j>2)+(j>5)].append(grid[i][j])
-            if i not in (0,4,8) and j not in (0,4,8):
+            if len(sys.argv) > 1 and i not in (0,4,8) and j not in (0,4,8):
                 graysquares[(i>4)*2+(j>4)].append(grid[i][j])
     for lis in columns + rows + squares + graysquares:
         if len(lis) != len(set(lis)):
