@@ -23,7 +23,7 @@ Options:
 	-h	Help (this output)
 	-s	Indication of next cell that can be solved; takes <ENTER> to proceed
 	-v	Verbose output with cell-solution and rationale per step,
-        and branch level in case one of a number of options is being tried (fork)
+        and branch-level in case one of a number of options is being tried (fork)
 
 
 # Author:
