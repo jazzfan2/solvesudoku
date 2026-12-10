@@ -291,12 +291,14 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
 usage = """
 Usage:
 solvesudoku.py  [-ghsv]  MATRIX_FILE
-\t-g	Treat diagram as constraint by four additional 3x3 "grey" squares,
-\t      each located one row and one column offset from a corner square
-\t-h	Help (this output)
-\t-s	Indication of next cell that can be solved; takes <ENTER> to proceed
-\t-v	Verbose output with cell-solution and rationale per step, and branch
-\t      level in case one of a number of options is being tried (fork)
+\t-g    Treat matrix of digits as constraint by four additional squares of 
+\t      3 x 3 fields (aka 'gray squares'), each located one row and one column
+\t      offset from a corner square
+\t-h    Help (this output)
+\t-s    Indication of next cell that can be solved; takes <ENTER> to proceed
+\t-v    Verbose output with solved fields (latest highlighted) and rationale
+\t      per step, and branch-level in case one of a number of options is being
+\t      tried (fork)
 """
 
 # Select option(s):
