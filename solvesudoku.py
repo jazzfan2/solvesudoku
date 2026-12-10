@@ -2,7 +2,7 @@
 # Name  : solvesudoku.py
 # Author: Rob Toscani
 # Date  : 09-12-2026
-# Description: Solver for 9 x 9 type Sudoku problems.
+# Description:
 # This program solves 9 x 9 type Sudoku problems by processing a text file
 # with a 9-by-9 matrix of digits corresponding with the given and empty fields
 # (cells) of the problem.
@@ -20,8 +20,9 @@
 #       offset from a corner square
 # -h	Help (this output)
 # -s	Indication of next cell that can be solved; takes <ENTER> to proceed
-# -v	Verbose output with cell-solution and rationale per step, and branch
-#       level in case one of a number of options is being tried (fork)
+# -v	Verbose output with solved fields (latest highlighted) and rationale
+#       per step, and branch-level in case one of a number of options is being
+#       tried (fork)
 #
 ###############################################################################
 #

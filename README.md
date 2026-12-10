@@ -17,12 +17,12 @@ Usage:
 
 Options:
 
-	-g	Treat matrix of digits as constraint by four additional squares of 
-        3 x 3 fields (aka 'gray squares'), each located one row and one column
-        offset from a corner square
+	-g	Treat matrix of digits as constraint by four additional squares of 3 x 3
+        fields (aka 'gray squares'), each located one row and one column offset from
+        a corner square
 	-h	Help (this output)
 	-s	Indication of next cell that can be solved; takes <ENTER> to proceed
-	-v	Verbose output with cell-solution and rationale per step,
+	-v	Verbose output with solved fields (latest highlighted) and rationale per step,
         and branch-level in case one of a number of options is being tried (fork)
 
 
