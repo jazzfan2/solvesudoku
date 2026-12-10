@@ -1,12 +1,27 @@
 #!/usr/bin/env python3
-# Name  : solvesudoku_.py
+# Name  : solvesudoku.py
 # Author: Rob Toscani
-# Date  : 17-11-2026
+# Date  : 09-12-2026
 # Description: Solver for 9 x 9 type Sudoku problems.
+# This program solves 9 x 9 type Sudoku problems by processing a text file
+# with a 9-by-9 matrix of digits corresponding with the given and empty fields
+# (cells) of the problem.
+# It finds the missing digits step-by-step by means of an efficient deterministic
+# algorithm. In case the remaining unsolved fields all have more than one digit
+# option left, a backtracking algorithm takes over until the solution is reached.
+#
 # Fill the text file 'matrix.txt' by the given digits for fields in corresponding
 # positions, and by zeros if fields are empty.
-# To solve a 9 x 9 type Suduku problem with additional four 3 x 3 "grey square" zones,
-# supply any extra argument.
+#
+# Usage:
+# solvesudoku.py [-ghsv] MATRIX_FILE
+# -g	Treat matrix of digits as constraint by four additional squares of 
+#       3 x 3 fields (aka 'gray squares'), each located one row and one column
+#       offset from a corner square
+# -h	Help (this output)
+# -s	Indication of next cell that can be solved; takes <ENTER> to proceed
+# -v	Verbose output with cell-solution and rationale per step, and branch
+#       level in case one of a number of options is being tried (fork)
 #
 ###############################################################################
 #
@@ -27,138 +42,335 @@
 #
 ##############################################################################
 
-
 import sys
-import os
 import time
+import os
+import getopt
 
-alldigits = set([1,2,3,4,5,6,7,8,9])
-solutions = 0
+Grid           = []
+cols           = ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+rows           = [10-x for x in range(1,10)]
+DigOptGrid     = [ [ set() for x in range(9) ] for x in range(9) ]
+RelationGrid   = [ [ [] for x in range(9) ] for x in range(9) ]
+groupnames     = ["column:", "row:", "square:", "gray square:"]
+step           = 0
+branchlevel    = 0
+Rationale1     = "remains as only digit since all others are in related cells:"
+Rationale2     = "only fits in this cell and nowhere else in same "
+Rationale3     = "remains as only digit for this cell since last fork:"
+Rationale4     = "filled in as chosen digit option:"
+Backtracknote  = "Following steps require backtracking to get to the solution.\n"
+Forknote       = "Fork to branch level %d at %2s with digit option %s out of"
 
-# Determine all possible digits for cell, given digits in its row, column, square(s):
-def get_options(i, j, grid):
-    column   = []
-    row      = []
-    square   = []
-    graysquare = []
+graysquare_modus = 0
+step_modus       = 0
+verbose_modus    = 0
+
+separation = "|---|---|---|---|---|---|---|---|---|"
+
+GREEN      = '\033[1;92m'
+PREVCOLOR  = '\033[m'
+
+
+# Get related cells of given cell, i.e. in common group (column/row/square(s)):
+def GetRelations(i, j):
+    # list of groups (column [0], row [1], square [2], gray square [3]):
+    groups = [ [], [], [], [] ]
     for x in range(9):
-        # Fill the list of (non-zero) digits found in cell row and column:
-        column.append(grid[x][j])
-        row.append(grid[i][x])
+        # Add indices of related cells, i.e. in common column and row:
+        groups[0].append((x,j))
+        groups[1].append((i,x))
+
     # Determine index boundaries of square that cell belongs to:
     for p in range(((i>2)+(i>5))*3, ((i>2)+(i>5))*3+3):
         for q in range(((j>2)+(j>5))*3, ((j>2)+(j>5))*3+3):
-            # Fill the list of (non-zero) digits found in square:
-            square.append(grid[p][q])
-    if len(sys.argv) > 1:
-        # If gray squares are involved and cell belongs to any of them:
-        if i not in (0,4,8) and j not in (0,4,8):
-            # Determine index boundaries of gray square that cell belongs to:
-            for p in range((i>4)*4+1, (i>4)*4+4):
-                for q in range((j>4)*4+1, (j>4)*4+4):
-                    # Fill the list of (non-zero) digits found in gray square:
-                    graysquare.append(grid[p][q])
-    # Return set of digits left as possible options for given cell:
-    return alldigits - set(column + row + square + graysquare)
+            # Add indices of RelationGrid cell, i.e. in common square:
+            groups[2].append((p,q))
+
+    if graysquare_modus and i not in (0,4,8) and j not in (0,4,8):
+        # Determine index boundaries of gray square that cell belongs to:
+        for p in range((i>4)*4+1, (i>4)*4+4):
+            for q in range((j>4)*4+1, (j>4)*4+4):
+                # Add indices of related cell, i.e. in common gray square:
+                groups[3].append((p,q))
+
+    # Return related cells, i.e. cells in column/row/square(s) common w/ cell:
+    return groups
+
+
+# Get digit options of given cell, as constraint by digits in related cells:
+def GetDigOpts(i, j, Grid):
+    digits_present = []
+    for group in RelationGrid[i][j]:
+        for cell in group:
+            x = cell[0]
+            y = cell[1]
+            digits_present.append(Grid[x][y])
+
+    # Return digit options for given cell, w/ related cell digits subtracted:
+    return set([x for x in range(1,10)]) - set(digits_present)
+
+
+# Remove Grid[i][j] as a digit option from all related cells:
+def UpdateDigOpts(i, j, Grid, DigOptGrid):
+    digit = Grid[i][j]
+    for k in range(4):
+        for (x,y) in RelationGrid[i][j][k]:
+            if Grid[x][y] == 0 and digit in DigOptGrid[x][y]:
+                DigOptGrid[x][y].remove(digit)
+    return DigOptGrid
+
+
+# Update the Grid once a new digit has been filled in:
+def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
+    global step
+    step += 1
+    # Assign digit to Grid cell:
+    Grid[i][j] = digit
+    # Remove digit from options of all related cells:
+    DigOptGrid = UpdateDigOpts(i, j, Grid, DigOptGrid)
+    if verbose_modus:
+        print("%-5d%-5s%-2d%s" % (step, cols[j] + str(rows[i]), Grid[i][j], Rationale))
+    elif step_modus:
+        print("%-2d Look at cell %s" % (step, cols[j] + str(rows[i])))
+    if verbose_modus:
+        PrintGrid(Grid, "", i, j)
+    if step_modus:
+        if ZeroCount(Grid) == 0:
+            print("Solution Reached")
+        try:
+            input("(Hit <ENTER> for next step, Ctrl-C to quit)\n")
+        except:
+            sys.exit()
+    return Grid, DigOptGrid
+
+
+# Solve the digit for the given cell:
+def SolveCell(i,j, Grid, DigOptGrid):
+    # If cell has only one digit option, pick it (break after 1 iteration):
+    if len(DigOptGrid[i][j]) == 1:
+        for digit in DigOptGrid[i][j]:
+            break
+        Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale1)
+    # Or find a digit not in options of all other cells in a group common w/ cell:
+    else:
+        for digit in DigOptGrid[i][j]:
+            interrupt = 0
+            for k in range(len(RelationGrid[i][j])):
+                count = 0
+                for (x,y) in RelationGrid[i][j][k]:
+                    if Grid[x][y] > 0 or not digit in DigOptGrid[x][y]:
+                        count += 1
+                if count == 8:
+                    Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale2 + groupnames[k])
+                    interrupt = 1
+                    break
+            if interrupt:
+                break
 
 
 # Test if none of the columns, rows, squares & graysquares contain duplicates:
-def end_test(grid):
+def Test(Grid):
     columns     = [ [] for x in range(9) ]
     rows        = [ [] for x in range(9) ]
     squares     = [ [] for x in range(9) ]
     graysquares = [ [] for x in range(4) ]
     for i in range(9):
         for j in range(9):
-            columns[j].append(grid[i][j])
-            rows[i].append(grid[i][j])
-            squares[((i>2)+(i>5))*3+(j>2)+(j>5)].append(grid[i][j])
-            if len(sys.argv) > 1 and i not in (0,4,8) and j not in (0,4,8):
-                graysquares[(i>4)*2+(j>4)].append(grid[i][j])
+            if Grid[i][j] != 0:
+                columns[j].append(Grid[i][j])
+                rows[i].append(Grid[i][j])
+                squares[((i>2)+(i>5))*3+(j>2)+(j>5)].append(Grid[i][j])
+                if graysquare_modus and i not in (0,4,8) and j not in (0,4,8):
+                    graysquares[(i>4)*2+(j>4)].append(Grid[i][j])
     for lis in columns + rows + squares + graysquares:
         if len(lis) != len(set(lis)):
             return False
     return True
 
 
-# Solve current grid, given zero count, digit option & indices of cell in question:
-def solve(grid, option, i_option, j_option, zerocount):
-    global solutions
-    grid = [list(x) for x in grid]  # Deep copying!
+def ZeroCount(Grid):
+    count = 0
+    for i in range(9):
+        for j in range(9):
+            if Grid[i][j] == 0:
+                count += 1
+    return count
+
+
+def PutBackNote():
+    if verbose_modus:
+        global branchlevel
+        branchlevel -= 1
+        print("Backstep to branch level %d\n" % branchlevel)
+
+
+def PutForkNote(i,j,digit, DigOptGrid):
+    if verbose_modus:
+        global branchlevel
+        branchlevel += 1
+        print(Forknote % (branchlevel, cols[j] + str(rows[i]), str(digit)), DigOptGrid[i][j], "\n")
+
+
+def PrintGrid(Grid, note, i_new, j_new):
+    print(note)
+    print(separation)
+    for i in range(9):
+        row    = str(Grid[i])
+        newdig = str(Grid[i_new][j_new])
+        row = ((row.replace("0", " ")).replace(",", " |").\
+                   replace("[", "| ")).replace("]", " |")
+        if i == i_new:
+            row = row.replace(newdig, GREEN + newdig + PREVCOLOR)
+        print(row)
+        print(separation)
+    print()
+
+
+# Solve current Grid, given zero count, digit option & indices of cell in question:
+def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
+    Grid       = [list(x) for x in Grid]                                  # Deep copy
+    DigOptGrid = [[list(group) for group in cell] for cell in DigOptGrid] # Deep copy
     # Fill given digit option in cell with given indices:
-    if option > 0:
-        grid[i_option][j_option] = option
-    zerocount_prev = zerocount
+    if dig_opt > 0:
+        Grid[i_opt][j_opt] = dig_opt
+    zerocount_prev = ZeroCount(Grid)
     while True:
         # Initialize least options set to all 9 digits:
-        least_options = alldigits
-        # Initialize number of zeros:
-        zerocount = 0
+        least_opts = set([x for x in range(1,10)])
         # Loop though all remaining zero cells:
         for i in range(9):
             for j in range(9):
-                if grid[i][j] == 0:
-                    # Increment zero count:
-                    zerocount += 1
-                    # Determine all non-zero digit options possible for cell:
-                    options = get_options(i, j, grid)
-                    if len(options) == 1:
-                        # Only one digit option found so cell must adopt this value:
-                        (grid[i][j],) = options
-                        zerocount -= 1
-                    elif len(options) == 0:
-                         # No possible solution w/ current digits so stop recursion:
+                if Grid[i][j] == 0:
+                    # If there are no options, stop recursion:
+                    if len(DigOptGrid[i][j]) == 0:
+                        PutBackNote()
                         return
-                    else:
-                        # >1 digit options, store (only) smallest set & associated cell:
-                        if len(options) < len(least_options):
-                            least_options = set(options)
-                            i_least_options = i
-                            j_least_options = j
+                    # If there's only one digit option, cell must adopt it:
+                    if len(DigOptGrid[i][j]) == 1:
+                        (digit,) = DigOptGrid[i][j]
+                        Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale3)
+                        i_new, j_new = i, j
 
-#       Uncomment to see process steps:
-#       for i in range(9):
-#           print(grid[i])
-#       time.sleep(0.1)
-#       os.system('clear')
+        for i in range(9):
+            for j in range(9):
+                if Grid[i][j] == 0:
+                    # If number of options of any cell is now zero, stop recursion:
+                    if len(DigOptGrid[i][j]) == 0:
+                        PutBackNote()
+                        return
+                    # Keep track of smallest number of options & cell in question:
+                    if len(DigOptGrid[i][j]) < len(least_opts):
+                        least_opts = DigOptGrid[i][j].copy()
+                        i_least_opts = i
+                        j_least_opts = j
 
+        zerocount = ZeroCount(Grid)
         if zerocount == 0:
-            # No zeros present anymore, so if end test passes we have a (new) solution!
-            if end_test(grid):
-                solutions += 1
-                for i in range(9):
-                    # Print solved grid solution:
-                    print(grid[i])
-                print()
-#               time.sleep(2)
-#               os.system('clear')
-#               Uncomment if only the first solution is desired:
-#               sys.exit()
-#           To next solution (total number could exceed 100000 !):
-            return
+            # No zeros present anymore so we have the solution!
+            if Test(Grid):
+                PrintGrid(Grid, "Solution:", i_new, j_new)
+                sys.exit()
         elif zerocount == zerocount_prev:
-            # If there is no progression within the iteration ...
-#           # Rebuild least_options *after* nested loop (takes duplicates case to test):
-#           least_options = get_options(i_least_options, j_least_options, grid)
-            for option in least_options:
-                # Fork to recursions with all options of cell w/ least number of options:
-                solve(grid, option, i_least_options, j_least_options, zerocount_prev)
+            # If there is no progression within the iteration:
+            for dig_opt in least_opts:
+                Grid1       = [list(x) for x in Grid]
+                DigOptGrid1 = [[list(group) for group in cell] for cell in DigOptGrid]
+                # Fork to recursions with each digit option of cell w/ least option count:
+                PutForkNote(i_least_opts, j_least_opts, dig_opt, DigOptGrid1)
+                Grid1, DigOptGrid1 = UpdateGrids(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1, Rationale4)
+                BackTrack(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1)
+            PutBackNote()
             return
         else:
             zerocount_prev = zerocount
 
-grid = []
-with open('matrix.txt') as f:
+
+# Text printed if -h option (help) or a non-existent option has been given:
+usage = """
+Usage:
+solvesudoku.py  [-ghsv]  MATRIX_FILE
+\t-g	Treat diagram as constraint by four additional 3x3 "grey" squares,
+\t      each located one row and one column offset from a corner square
+\t-h	Help (this output)
+\t-s	Indication of next cell that can be solved; takes <ENTER> to proceed
+\t-v	Verbose output with cell-solution and rationale per step, and branch
+\t      level in case one of a number of options is being tried (fork)
+"""
+
+# Select option(s):
+try:
+    options, non_option_args = getopt.getopt(sys.argv[1:], 'hgsv')
+except:
+    print(usage)
+    sys.exit()
+
+for opt, arg in options:
+    if opt in ('-h'):
+        print(usage)
+        sys.exit()
+    elif opt in ('-g'):
+        graysquare_modus = 1
+    elif opt in ('-s'):
+        step_modus = 1
+    elif opt in ('-v'):
+        verbose_modus = 1
+
+if not len(non_option_args):
+    print(usage, file=sys.stderr)
+    sys.exit()
+matrix_file = non_option_args[0]
+
+# Retrieve the Grid from the 'matrix.txt' file:
+with open(matrix_file) as f:
     for line in f.readlines():
         if line == '\n':
             continue
-        # Fill grid with digit pattern found in text matrix:
-        grid.append([int(i) for i in str(line)[0:9]])
-    # Count initial number of zeros in grid:
-    zerocount = f.read().count('0')
+        # Fill Grid with digit pattern found in text matrix:
+        Grid.append([int(i) for i in str(line)[0:9]])
 
-# Send grid to solver:
-solve(grid, 0, 0, 0, zerocount)
+if not Test(Grid):
+    print("Matrix does not comply")
+    sys.exit()
 
-# Print number of solutions:
-print(solutions)
+# Initialize 'RelationGrid'-matrix of related cells, i.e. in groups common w/ cell:
+for i in range(9):
+    for j in range(9):
+        if Grid[i][j] == 0:
+            RelationGrid[i][j] = GetRelations(i, j)
+
+# Initialize 'DigOptGrid'-matrix of digit options per cell:
+for i in range(9):
+    for j in range(9):
+        if Grid[i][j] == 0:
+            DigOptGrid[i][j] = GetDigOpts(i, j, Grid)
+
+# Solve the Grid:
+zerocount_prev = -1
+zerocount      = ZeroCount(Grid)
+while (zerocount > 0):
+    if zerocount == zerocount_prev:
+        for i in range(9):
+            for j in range(9):
+                if Grid[i][j] == 0:
+                    if len(DigOptGrid[i][j]) == 0:
+                        print("Matrix can't be solved: over-constraint!")
+                        sys.exit()
+        if verbose_modus or step_modus:
+            print(Backtracknote)
+        BackTrack(0, 0, 0, Grid, DigOptGrid)
+        sys.exit()
+    zerocount_prev = zerocount
+    for i in range(9):
+        for j in range(9):
+            if Grid[i][j] == 0:
+                SolveCell(i,j, Grid, DigOptGrid)
+                i_new, j_new = i, j
+    zerocount = ZeroCount(Grid)
+
+# Print solved Grid solution:
+PrintGrid(Grid, "Solution:", i_new, j_new)
+
+
+
+# ==================== RJT SOFTWARE LABS - FOR MIRACLES IN SYSTEM DEVELOPMENT ====================
