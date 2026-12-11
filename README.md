@@ -9,7 +9,21 @@ a backtracking algorithm takes over until the solution is reached.
 
 # How to use solvesudoku.py:
 Fill the text file 'matrix.txt' by the given digits for fields in corresponding positions, and by zeroes 
-if fields are empty, and place this file into the same directory as the program.
+if fields are empty, Do not use spaces.
+
+For example:
+
+	090000700
+	000300580
+	200000000
+	084000000
+	001000300
+	000000006
+	000500901
+	000000040
+	002000000
+
+Place this file into the same directory as the program.
 
 Usage:
 
