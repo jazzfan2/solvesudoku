@@ -46,8 +46,6 @@
 ##############################################################################
 
 import sys
-import time
-import os
 import getopt
 
 Grid           = []
