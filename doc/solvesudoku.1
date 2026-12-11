@@ -1,16 +1,15 @@
 ./" Manpage for your_function
-.TH TROFFORM 1 "10 December 2026" "0.0"
+.TH SOLVESUDOKU 1 "10 December 2026" "0.0"
 .
 .
 .
 .SH NAME
-trofform \(en a solver for 9 x 9 type Sudoku problems.
+solvesudoku.py \(en a solver for 9 x 9 type Sudoku problems.
 .
 .
 .
 .SH SYNOPSIS
-solvesudoku.py [\fIoptions\fP] \fMATRIX_FILE\fP
-trofform [\fIoptions\fP] [\fIinput-file\fP]
+solvesudoku.py [\fIoptions\fP] \fIMATRIX_FILE\fP
 .
 .
 .
@@ -22,8 +21,8 @@ In case the remaining unsolved fields all have more than one digit option left,
 a backtracking algorithm takes over until the solution is reached.
 .LP
 In order to use solvesudoku.py,
-create a text file 'matrix.txt' by the given digits for fields in corresponding positions,
-and by zeroes if fields are empty.
+create a text file with the given digits for fields in corresponding positions,
+and zeroes if fields are empty.
 Do not use spaces.
 .LP
 For example:
