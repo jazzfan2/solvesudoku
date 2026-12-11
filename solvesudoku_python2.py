@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 # Name  : solvesudoku.py
 # Author: Rob Toscani
 # Date  : 09-12-2026
@@ -221,7 +221,7 @@ def PrintGrid(Grid, i_new, j_new, note):
     for i in xrange(9):
         row    = str(Grid[i])
         newdig = str(Grid[i_new][j_new])
-        row = ((rowsolvesudoku.py.replace("0", " ")).replace(",", " |").\
+        row = ((row.replace("0", " ")).replace(",", " |").\
                    replace("[", "| ")).replace("]", " |")
         if i == i_new:
             row = row.replace(newdig, COLOR + newdig + PREVCOLOR)

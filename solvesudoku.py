@@ -264,7 +264,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                         return
                     # Keep track of smallest number of options & cell in question:
                     if len(DigOptGrid[i][j]) < len(least_opts):
-                        least_opts = DigOptGrid[i][j].copy()
+                        least_opts = set(DigOptGrid[i][j])
                         i_least_opts = i
                         j_least_opts = j
 
