@@ -2,7 +2,10 @@
 solvesudoku.py - A solver for 9 x 9 type Sudoku problems.
 
 # Description:
-solvesudoku.py solves 9 x 9 type Sudoku problems by processing a text file with a 9-by-9 matrix of digits corresponding with the given and empty fields (cells) of the problem.
+solvesudoku.py solves Sudoku problems that use a matrix of 9 x 9 fields (cells),
+grouped into 9 squares of 3 x 3 fields each.
+It does so by processing a text file with a 9-by-9 matrix of digits corresponding
+with the given and empty fields of the problem.
 It finds the missing digits step-by-step by means of an efficient deterministic algorithm.
 In case the remaining unsolved fields all have more than one digit option left,
 a backtracking algorithm takes over until the solution is reached.
