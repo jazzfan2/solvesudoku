@@ -71,7 +71,7 @@ verbose_modus    = 0
 
 separation = "|---|---|---|---|---|---|---|---|---|"
 
-GREEN      = '\033[1;92m'
+COLOR      = '\033[1;92m'   # Bolt light green is used to highlight new digit 
 PREVCOLOR  = '\033[m'
 
 
@@ -137,7 +137,7 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
     elif step_modus:
         print("%-2d Look at cell %s" % (step, cols[j] + str(rows[i])))
     if verbose_modus:
-        PrintGrid(Grid, "", i, j)
+        PrintGrid(Grid, i, j, "")
     if step_modus:
         if ZeroCount(Grid) == 0:
             print("Solution Reached")
@@ -215,7 +215,7 @@ def PutForkNote(i,j,digit, DigOptGrid):
         print(Forknote % (branchlevel, cols[j] + str(rows[i]), str(digit)), DigOptGrid[i][j], "\n")
 
 
-def PrintGrid(Grid, note, i_new, j_new):
+def PrintGrid(Grid, i_new, j_new, note):
     print(note)
     print(separation)
     for i in range(9):
@@ -224,7 +224,7 @@ def PrintGrid(Grid, note, i_new, j_new):
         row = ((row.replace("0", " ")).replace(",", " |").\
                    replace("[", "| ")).replace("]", " |")
         if i == i_new:
-            row = row.replace(newdig, GREEN + newdig + PREVCOLOR)
+            row = row.replace(newdig, COLOR + newdig + PREVCOLOR)
         print(row)
         print(separation)
     print()
@@ -272,7 +272,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
         if zerocount == 0:
             # No zeros present anymore so we have the solution!
             if Test(Grid):
-                PrintGrid(Grid, "Solution:", i_new, j_new)
+                PrintGrid(Grid, i_new, j_new, "Solution:")
                 sys.exit()
         elif zerocount == zerocount_prev:
             # If there is no progression within the iteration:
@@ -374,7 +374,7 @@ while (zerocount > 0):
     zerocount = ZeroCount(Grid)
 
 # Print solved Grid solution:
-PrintGrid(Grid, "Solution:", i_new, j_new)
+PrintGrid(Grid, i_new, j_new, "Solution:")
 
 
 
