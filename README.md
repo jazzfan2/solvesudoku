@@ -27,8 +27,6 @@ For example:
 	000030945
 	000071006
 
-Place this file into the same directory as the program.
-
 Usage:
 
 	solvesudoku.py [-ghsv] MATRIX_FILE
