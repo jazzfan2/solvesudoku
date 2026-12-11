@@ -61,7 +61,7 @@ Rationale2     = "only fits in this cell and nowhere else in same "
 Rationale3     = "remains as only digit for this cell since last fork:"
 Rationale4     = "filled in as chosen digit option:"
 Backtracknote  = "Backtracking is needed from now on...\n"
-Forknote       = "Fork to branch level %d at %2s with digit option %s out of"
+Forknote       = "Fork to branch-level %d at %2s with digit option %s out of"
 
 graysquare_modus = 0
 step_modus       = 0
@@ -204,7 +204,7 @@ def PutBackNote():
     if verbose_modus:
         global branchlevel
         branchlevel -= 1
-        print("Backstep to branch level %d\n" % branchlevel)
+        print("Backstep to branch-level %d\n" % branchlevel)
 
 
 def PutForkNote(i,j,digit, DigOptGrid):
