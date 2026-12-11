@@ -142,7 +142,8 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
         if ZeroCount(Grid) == 0:
             print "Solution Reached"
         try:
-            raw_input("(Hit <ENTER> for next step, Ctrl-C to quit)\n")
+            raw_input("Hit <ENTER> for next, Ctrl-C to quit ")
+            print
         except:
             sys.exit()
     return Grid, DigOptGrid
@@ -264,7 +265,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                         return
                     # Keep track of smallest number of options & cell in question:
                     if len(DigOptGrid[i][j]) < len(least_opts):
-                        least_opts = DigOptGrid[i][j].copy()
+                        least_opts = set(DigOptGrid[i][j])   # Copy of set
                         i_least_opts = i
                         j_least_opts = j
 
@@ -322,7 +323,7 @@ for opt, arg in options:
         verbose_modus = 1
 
 if not len(non_option_args):
-    print usage >> sys.stderr
+    print >> sys.stderr, usage
     sys.exit()
 matrix_file = non_option_args[0]
 
@@ -335,7 +336,7 @@ with open(matrix_file) as f:
         Grid.append([int(i) for i in str(line)[0:9]])
 
 if not Test(Grid):
-    print "Matrix does not comply" >> sys.stderr
+    print >> sys.stderr, "Matrix does not comply"
     sys.exit()
 
 # Initialize 'RelationGrid'-matrix of related cells, i.e. in groups common w/ cell:
@@ -359,7 +360,7 @@ while (zerocount > 0):
             for j in xrange(9):
                 if Grid[i][j] == 0:
                     if len(DigOptGrid[i][j]) == 0:
-                        print "Matrix can't be solved: over-constraint!" >> sys.stderr
+                        print >> sys.stderr, "Matrix can't be solved: over-constraint!"
                         sys.exit()
         if verbose_modus or step_modus:
             print Backtracknote

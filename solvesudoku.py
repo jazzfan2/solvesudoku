@@ -142,7 +142,8 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
         if ZeroCount(Grid) == 0:
             print("Solution Reached")
         try:
-            input("(Hit <ENTER> for next step, Ctrl-C to quit)\n")
+            input("Hit <ENTER> for next, Ctrl-C to quit ")
+            print()
         except:
             sys.exit()
     return Grid, DigOptGrid
