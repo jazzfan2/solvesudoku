@@ -335,7 +335,7 @@ with open(matrix_file) as f:
         Grid.append([int(i) for i in str(line)[0:9]])
 
 if not Test(Grid):
-    print("Matrix does not comply")
+    print("Matrix does not comply", file=sys.stderr)
     sys.exit()
 
 # Initialize 'RelationGrid'-matrix of related cells, i.e. in groups common w/ cell:
@@ -359,7 +359,7 @@ while (zerocount > 0):
             for j in range(9):
                 if Grid[i][j] == 0:
                     if len(DigOptGrid[i][j]) == 0:
-                        print("Matrix can't be solved: over-constraint!")
+                        print("Matrix can't be solved: over-constraint!", file=sys.stderr)
                         sys.exit()
         if verbose_modus or step_modus:
             print(Backtracknote)
