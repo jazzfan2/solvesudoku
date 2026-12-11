@@ -62,7 +62,7 @@ Rationale1     = "remains as only digit since all others are in related cells:"
 Rationale2     = "only fits in this cell and nowhere else in same "
 Rationale3     = "remains as only digit for this cell since last fork:"
 Rationale4     = "filled in as chosen digit option:"
-Backtracknote  = "Following steps require backtracking to get to the solution.\n"
+Backtracknote  = "Backtracking is needed from now on...\n"
 Forknote       = "Fork to branch level %d at %2s with digit option %s out of"
 
 graysquare_modus = 0
