@@ -21,22 +21,29 @@ In case the remaining unsolved fields all have more than one digit option left,
 a backtracking algorithm takes over until the solution is reached.
 .LP
 In order to use solvesudoku.py,
-create a text file with the given digits for fields in corresponding positions,
+create a text file (MATRIX_FILE) with the given digits for fields in corresponding positions,
 and zeroes if fields are empty.
 Do not use spaces.
 .LP
 For example:
-.FS
+.LP
 090000700
+.br
 000300580
+.br
 200000000
+.br
 084000000
+.br
 001000300
+.br
 000000006
+.br
 000500901
+.br
 000000040
+.br
 002000000
-.FE
 .LP
 Place this file into the same directory as the program.
 .
@@ -58,7 +65,7 @@ and branch-level in case one of a number of options is being tried (fork).
 .
 .SH COMPATIBILITY
 .PP
-To run this program a Python3 interpreter is required.
+To run this program, a Python3 interpreter is required.
 .
 .
 .SH BUGS

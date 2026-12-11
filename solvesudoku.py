@@ -10,7 +10,7 @@
 # algorithm. In case the remaining unsolved fields all have more than one digit
 # option left, a backtracking algorithm takes over until the solution is reached.
 #
-# Fill the text file 'matrix.txt' by the given digits for fields in corresponding
+# Fill the text file (MATRIX_FILE) by the given digits for fields in corresponding
 # positions, and by zeros if fields are empty.
 #
 # Usage:
