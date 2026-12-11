@@ -8,7 +8,7 @@ In case the remaining unsolved fields all have more than one digit option left,
 a backtracking algorithm takes over until the solution is reached.
 
 # How to use solvesudoku.py:
-Create a text file (MATRIX_FILE) with the given digits for fields in corresponding positions,
+Create a plain text file (MATRIX_FILE) with the given digits for fields in corresponding positions,
 and zeroes if fields are empty.
 Do not use spaces.
 
