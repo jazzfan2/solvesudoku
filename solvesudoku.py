@@ -218,8 +218,7 @@ def PrintGrid(Grid, i_new, j_new, note = ""):
     print(note)
     print(separation)
     for i in range(9):
-        row    = str(Grid[i])
-        row = ((row.replace("0", " ")).replace(",", " |").\
+        row = ((str(Grid[i]).replace("0", " ")).replace(",", " |").\
                    replace("[", "| ")).replace("]", " |")
         if i == i_new:
             newdig = str(Grid[i_new][j_new])
