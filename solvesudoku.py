@@ -17,7 +17,7 @@
 #
 # Usage:
 # solvesudoku.py [-ghsv] MATRIX_FILE
-# -g	Treat matrix of digits as constraint by four additional squares of 
+# -g	Treat matrix of digits as constraint by four additional squares of
 #       3 x 3 fields (aka 'gray squares'), each located one row and one column
 #       offset from a corner square
 # -h	Help (this output)
@@ -69,7 +69,7 @@ verbose_modus    = 0
 
 separation = "|---|---|---|---|---|---|---|---|---|"
 
-COLOR      = '\033[1;92m'   # Bolt light green is used to highlight new digit 
+COLOR      = '\033[1;92m'   # Bolt light green is used to highlight new digit
 PREVCOLOR  = '\033[m'
 
 
@@ -292,7 +292,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
 usage = """
 Usage:
 solvesudoku.py  [-ghsv]  MATRIX_FILE
-\t-g    Treat matrix of digits as constraint by four additional squares of 
+\t-g    Treat matrix of digits as constraint by four additional squares of
 \t      3 x 3 fields (aka 'gray squares'), each located one row and one column
 \t      offset from a corner square
 \t-h    Help (this output)
