@@ -53,15 +53,15 @@ cols           = ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
 rows           = [10-x for x in range(1,10)]
 DigOptGrid     = [ [ set() for x in range(9) ] for x in range(9) ]
 RelationGrid   = [ [ [] for x in range(9) ] for x in range(9) ]
-groupnames     = ["column:", "row:", "square:", "gray square:"]
+groupnames     = ["column", "row", "square", "gray square"]
 step           = 0
 branchlevel    = 0
-Rationale1     = "remains as only digit since all others are in related cells:"
-Rationale2     = "only fits in this cell and nowhere else in same "
-Rationale3     = "remains as only digit for this cell since last fork:"
-Rationale4     = "filled in as chosen digit option:"
+Rationale1     = "= remaining digit since all\nothers are in related cells"
+Rationale2     = "fits nowhere else but this\ncell in common "
+Rationale3     = "remains as only digit for\nthis cell since last fork"
+Rationale4     = "filled in as chosen digit\noption"
 Backtracknote  = "Backtracking is needed from now on...\n"
-Forknote       = "Fork to branch-level %d at %2s with digit option %s out of"
+Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out of"
 
 graysquare_modus = 0
 step_modus       = 0
@@ -131,11 +131,11 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
     # Remove digit from options of all related cells:
     DigOptGrid = UpdateDigOpts(i, j, Grid, DigOptGrid)
     if verbose_modus:
-        print("%-5d%-5s%-2d%s" % (step, cols[j] + str(rows[i]), Grid[i][j], Rationale))
+        print("%-4d%-5s%-2d%s (level %d):" % (step, cols[j] + str(rows[i]), Grid[i][j], Rationale, branchlevel))
     elif step_modus:
         print("%-2d Look at cell %s" % (step, cols[j] + str(rows[i])))
     if verbose_modus:
-        PrintGrid(Grid, i, j, "")
+        PrintGrid(Grid, i, j)
     if step_modus:
         if ZeroCount(Grid) == 0:
             print("Solution Reached")
@@ -204,7 +204,7 @@ def PutBackNote():
     if verbose_modus:
         global branchlevel
         branchlevel -= 1
-        print("Backstep to branch-level %d\n" % branchlevel)
+        print("Step back to branch-level %d\n" % branchlevel)
 
 
 def PutForkNote(i,j,digit, DigOptGrid):
@@ -214,7 +214,7 @@ def PutForkNote(i,j,digit, DigOptGrid):
         print(Forknote % (branchlevel, cols[j] + str(rows[i]), str(digit)), DigOptGrid[i][j], "\n")
 
 
-def PrintGrid(Grid, i_new, j_new, note):
+def PrintGrid(Grid, i_new, j_new, note = ""):
     print(note)
     print(separation)
     for i in range(9):
@@ -271,7 +271,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
         if zerocount == 0:
             # No zeros present anymore so we have the solution!
             if Test(Grid):
-                PrintGrid(Grid, i_new, j_new, "Solution:")
+                PrintGrid(Grid, -1, -1, "Solution:")
                 sys.exit()
         elif zerocount == zerocount_prev:
             # If there is no progression within the iteration:
@@ -349,6 +349,9 @@ for i in range(9):
         if Grid[i][j] == 0:
             DigOptGrid[i][j] = GetDigOpts(i, j, Grid)
 
+# Print original Grid as the posed problem:
+PrintGrid(Grid, -1, -1, "Problem:")
+
 # Solve the Grid:
 zerocount_prev = -1
 zerocount      = ZeroCount(Grid)
@@ -373,7 +376,7 @@ while (zerocount > 0):
     zerocount = ZeroCount(Grid)
 
 # Print solved Grid solution:
-PrintGrid(Grid, i_new, j_new, "Solution:")
+PrintGrid(Grid, -1, -1, "Solution:")
 
 
 
