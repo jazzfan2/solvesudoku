@@ -361,7 +361,7 @@ while (zerocount > 0):
             for j in range(9):
                 if Grid[i][j] == 0:
                     if len(DigOptGrid[i][j]) == 0:
-                        print("Matrix can't be solved: over-constraint!", file=sys.stderr)
+                        print("Matrix is over-constraint, no solution", file=sys.stderr)
                         sys.exit()
         if verbose_modus or step_modus:
             print(Backtracknote)
