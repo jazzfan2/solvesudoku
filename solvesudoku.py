@@ -370,7 +370,7 @@ while (zerocount > 0):
                         sys.exit()
         if verbose_modus or step_modus:
             print(Backtracknote)
-            branchlevel += 1
+        branchlevel += 1
         BackTrack(0, 0, 0, Grid, DigOptGrid)
         sys.exit()
     zerocount_prev = zerocount
