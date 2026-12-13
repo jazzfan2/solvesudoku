@@ -55,8 +55,9 @@ DigOptGrid     = [ [ set() for x in range(9) ] for x in range(9) ]
 RelationGrid   = [ [ [] for x in range(9) ] for x in range(9) ]
 groupnames     = ["column", "row", "square", "gray square"]
 step           = 0
+cycle          = 0
 branchlevel    = 0
-Rationale1     = "= remaining digit since all\nothers are in related cells"
+Rationale1     = "= remaining digit, for all\nothers are in related cells"
 Rationale2     = "fits nowhere else but this\ncell in common "
 Rationale3     = "remains as only digit for\nthis cell since last fork"
 Rationale4     = "filled in as chosen digit\noption"
@@ -131,9 +132,10 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
     # Remove digit from options of all related cells:
     DigOptGrid = UpdateDigOpts(i, j, Grid, DigOptGrid)
     if verbose_modus:
-        print("%-4d%-5s%-2d%s (level %d):" % (step, cols[j] + str(rows[i]), Grid[i][j], Rationale, branchlevel))
+        print("%d/%d%3s%3d %s (level %d):" \
+              % (step, cycle, cols[j] + str(rows[i]), Grid[i][j], Rationale, branchlevel))
     elif step_modus:
-        print("%-2d Look at cell %s" % (step, cols[j] + str(rows[i])))
+        print("%d/%d Look at cell %s" % (step, cycle, cols[j] + str(rows[i])))
     if verbose_modus:
         PrintGrid(Grid, i, j)
     if step_modus:
@@ -148,7 +150,7 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
 
 
 # Solve the digit for the given cell:
-def SolveCell(i,j, Grid, DigOptGrid):
+def SolveCell(i, j, Grid, DigOptGrid):
     # If cell has only one digit option, pick it (break after 1 iteration):
     if len(DigOptGrid[i][j]) == 1:
         for digit in DigOptGrid[i][j]:
@@ -157,18 +159,15 @@ def SolveCell(i,j, Grid, DigOptGrid):
     # Or find a digit not in options of all other cells in a group common w/ cell:
     else:
         for digit in DigOptGrid[i][j]:
-            interrupt = 0
             for k in range(len(RelationGrid[i][j])):
                 count = 0
                 for (x,y) in RelationGrid[i][j][k]:
                     if Grid[x][y] > 0 or not digit in DigOptGrid[x][y]:
                         count += 1
+
                 if count == 8:
                     Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale2 + groupnames[k])
-                    interrupt = 1
-                    break
-            if interrupt:
-                break
+                    return
 
 
 # Test if none of the columns, rows, squares & graysquares contain duplicates:
@@ -203,14 +202,14 @@ def ZeroCount(Grid):
 def PutBackNote():
     if verbose_modus:
         global branchlevel
-        branchlevel -= 1
         print("Step back to branch-level %d\n" % branchlevel)
+    if branchlevel == 0 and ZeroCount(Grid) > 0:
+        print("Matrix is over-constraint, no solution", file=sys.stderr)
 
 
 def PutForkNote(i,j,digit, DigOptGrid):
     if verbose_modus:
         global branchlevel
-        branchlevel += 1
         print(Forknote % (branchlevel, cols[j] + str(rows[i]), str(digit)), DigOptGrid[i][j], "\n")
 
 
@@ -236,6 +235,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
     if dig_opt > 0:
         Grid[i_opt][j_opt] = dig_opt
     zerocount_prev = ZeroCount(Grid)
+    global branchlevel
     while True:
         # Initialize least options set to all 9 digits:
         least_opts = set([x for x in range(1,10)])
@@ -245,6 +245,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                 if Grid[i][j] == 0:
                     # If there are no options, stop recursion:
                     if len(DigOptGrid[i][j]) == 0:
+                        branchlevel -= 1
                         PutBackNote()
                         return
                     # If there's only one digit option, cell must adopt it:
@@ -258,6 +259,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                 if Grid[i][j] == 0:
                     # If number of options of any cell is now zero, stop recursion:
                     if len(DigOptGrid[i][j]) == 0:
+                        branchlevel -= 1
                         PutBackNote()
                         return
                     # Keep track of smallest number of options & cell in question:
@@ -266,6 +268,8 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                         i_least_opts = i
                         j_least_opts = j
 
+        global cycle
+        cycle += 1
         zerocount = ZeroCount(Grid)
         if zerocount == 0:
             # No zeros present anymore so we have the solution!
@@ -278,9 +282,11 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                 Grid1       = [list(x) for x in Grid]
                 DigOptGrid1 = [[list(group) for group in cell] for cell in DigOptGrid]
                 # Fork to recursions with each digit option of cell w/ least option count:
+                branchlevel += 1
                 PutForkNote(i_least_opts, j_least_opts, dig_opt, DigOptGrid1)
                 Grid1, DigOptGrid1 = UpdateGrids(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1, Rationale4)
                 BackTrack(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1)
+            branchlevel -= 1
             PutBackNote()
             return
         else:
@@ -364,6 +370,7 @@ while (zerocount > 0):
                         sys.exit()
         if verbose_modus or step_modus:
             print(Backtracknote)
+            branchlevel += 1
         BackTrack(0, 0, 0, Grid, DigOptGrid)
         sys.exit()
     zerocount_prev = zerocount
@@ -372,6 +379,7 @@ while (zerocount > 0):
             if Grid[i][j] == 0:
                 SolveCell(i,j, Grid, DigOptGrid)
                 i_new, j_new = i, j
+    cycle += 1
     zerocount = ZeroCount(Grid)
 
 # Print solved Grid solution:
