@@ -6,9 +6,8 @@ solvesudoku.py solves Sudoku problems that use a matrix of 9 x 9 fields (or cell
 grouped into 9 squares of 3 x 3 fields each.
 It does so by processing a text file with a 9-by-9 matrix of digits corresponding
 with the given and empty fields of the problem.
-It finds the missing digits step-by-step by means of an efficient deterministic algorithm.
-In case the remaining unsolved fields all have more than one digit option left,
-a backtracking algorithm takes over until the solution is reached.
+It finds the missing digits step-by-step by backtracking,
+using an efficient deterministic algorithm as engine.
 
 # How to use solvesudoku.py:
 Create a plain text file (MATRIX_FILE) with the given digits for fields in corresponding positions,

@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 # Name  : solvesudoku.py
 # Author: Rob Toscani
-# Date  : 09-12-2026
+# Date  : 14-12-2026
 # Description:
 # This program solves Sudoku problems that use a matrix of 9 x 9 fields
 # (or cells), grouped into 9 squares of 3 x 3 fields each.
 # It does so by processing a text file with a 9-by-9 matrix of digits
 # corresponding with the given and empty fields (cells) of the problem.
-# It finds the missing digits step-by-step by means of an efficient
-# deterministic algorithm.
-# In case the remaining unsolved fields all have more than one digit option
-# left, a backtracking algorithm takes over until the solution is reached.
+# It finds the missing digits step-by-step by backtracking, using an efficient
+# deterministic algorithm as engine.
 #
 # Create a plain text file (MATRIX_FILE) with the given digits for fields in
 # corresponding positions, and zeros if fields are empty.
@@ -26,7 +24,7 @@
 #       per step, and branch-level in case one of a number of options is being
 #       tried (fork)
 #
-###############################################################################
+##############################################################################
 #
 # Copyright (C) 2026 Rob Toscani <rob_toscani@yahoo.com>
 #
@@ -45,6 +43,7 @@
 #
 ##############################################################################
 
+
 import sys
 import getopt
 
@@ -55,13 +54,11 @@ DigOptGrid     = [ [ set() for x in range(9) ] for x in range(9) ]
 RelationGrid   = [ [ [] for x in range(9) ] for x in range(9) ]
 groupnames     = ["column", "row", "square", "gray square"]
 step           = 0
-cycle          = 0
+cycle          = 1
 branchlevel    = 0
 Rationale1     = "= remaining digit, for all\nothers are in related cells"
 Rationale2     = "fits nowhere else but this\ncell in common "
-Rationale3     = "remains as only digit for\nthis cell since last fork"
-Rationale4     = "filled in as chosen digit\noption"
-Backtracknote  = "Backtracking is needed from now on...\n"
+Rationale3     = "filled in as chosen digit\noption"
 Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out of"
 
 graysquare_modus = 0
@@ -113,6 +110,14 @@ def GetDigOpts(i, j, Grid):
     return set([x for x in range(1,10)]) - set(digits_present)
 
 
+def nextstep():
+    try:
+        input("Hit <ENTER> for next, Ctrl-C to quit ")
+        print()
+    except:
+        sys.exit()
+
+
 # Remove Grid[i][j] as a digit option from all related cells:
 def UpdateDigOpts(i, j, Grid, DigOptGrid):
     digit = Grid[i][j]
@@ -141,11 +146,7 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
     if step_modus:
         if ZeroCount(Grid) == 0:
             print("Solution Reached")
-        try:
-            input("Hit <ENTER> for next, Ctrl-C to quit ")
-            print()
-        except:
-            sys.exit()
+        nextstep()
     return Grid, DigOptGrid
 
 
@@ -160,14 +161,14 @@ def SolveCell(i, j, Grid, DigOptGrid):
     else:
         for digit in DigOptGrid[i][j]:
             for k in range(len(RelationGrid[i][j])):
-                count = 0
                 for (x,y) in RelationGrid[i][j][k]:
-                    if Grid[x][y] > 0 or not digit in DigOptGrid[x][y]:
-                        count += 1
-
-                if count == 8:
-                    Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale2 + groupnames[k])
-                    return
+                    if (x,y) != (i,j) and Grid[x][y] == 0 and digit in DigOptGrid[x][y]:
+                        break
+                else:
+                    if len(RelationGrid[i][j][k]) > 0:
+                        Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid,\
+                                           DigOptGrid, Rationale2 + groupnames[k])
+                        return
 
 
 # Test if none of the columns, rows, squares & graysquares contain duplicates:
@@ -203,7 +204,7 @@ def PutBackNote():
     if verbose_modus:
         global branchlevel
         print("Step back to branch-level %d\n" % branchlevel)
-    if branchlevel == 0 and ZeroCount(Grid) > 0:
+    if branchlevel < 0 and ZeroCount(Grid) > 0:
         print("Matrix is over-constraint, no solution", file=sys.stderr)
 
 
@@ -248,11 +249,8 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                         branchlevel -= 1
                         PutBackNote()
                         return
-                    # If there's only one digit option, cell must adopt it:
-                    if len(DigOptGrid[i][j]) == 1:
-                        (digit,) = DigOptGrid[i][j]
-                        Grid, DigOptGrid = UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale3)
-                        i_new, j_new = i, j
+                    # Otherwise find which digit fits the cell:
+                    SolveCell(i, j, Grid, DigOptGrid)
 
         for i in range(9):
             for j in range(9):
@@ -284,7 +282,7 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                 # Fork to recursions with each digit option of cell w/ least option count:
                 branchlevel += 1
                 PutForkNote(i_least_opts, j_least_opts, dig_opt, DigOptGrid1)
-                Grid1, DigOptGrid1 = UpdateGrids(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1, Rationale4)
+                Grid1, DigOptGrid1 = UpdateGrids(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1, Rationale3)
                 BackTrack(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1)
             branchlevel -= 1
             PutBackNote()
@@ -357,34 +355,12 @@ for i in range(9):
 # Print original Grid as the posed problem:
 PrintGrid(Grid, -1, -1, "Problem:")
 
+if step_modus:
+    nextstep()
+
 # Solve the Grid:
-zerocount_prev = -1
-zerocount      = ZeroCount(Grid)
-while (zerocount > 0):
-    if zerocount == zerocount_prev:
-        for i in range(9):
-            for j in range(9):
-                if Grid[i][j] == 0:
-                    if len(DigOptGrid[i][j]) == 0:
-                        print("Matrix is over-constraint, no solution", file=sys.stderr)
-                        sys.exit()
-        if verbose_modus or step_modus:
-            print(Backtracknote)
-        branchlevel += 1
-        BackTrack(0, 0, 0, Grid, DigOptGrid)
-        sys.exit()
-    zerocount_prev = zerocount
-    for i in range(9):
-        for j in range(9):
-            if Grid[i][j] == 0:
-                SolveCell(i,j, Grid, DigOptGrid)
-                i_new, j_new = i, j
-    cycle += 1
-    zerocount = ZeroCount(Grid)
-
-# Print solved Grid solution:
-PrintGrid(Grid, -1, -1, "Solution:")
-
+BackTrack(0, 0, 0, Grid, DigOptGrid)
+sys.exit()
 
 
 # ==================== RJT SOFTWARE LABS - FOR MIRACLES IN SYSTEM DEVELOPMENT ====================
