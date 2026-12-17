@@ -36,7 +36,7 @@ Usage:
 Options:
 
 	-h	Help (this output)
-	-g	Treat matrix of digits as constraint by four additional squares of 3 x 3
+	-g	Treats matrix of digits as constraint by four additional squares of 3 x 3
 	    fields (aka 'gray squares'), each located one row and one column offset from
 	    a corner square
 	-i	Hints cell and prompts user for digit input, proceeds once this equals next

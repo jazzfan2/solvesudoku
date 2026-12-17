@@ -18,7 +18,7 @@
 # Usage:
 # solvesudoku.py [-ghisv] MATRIX_FILE
 # -h	Help (this output)
-# -g	Treat matrix of digits as constraint by four additional squares of
+# -g	Treats matrix of digits as constraint by four additional squares of
 #       3 x 3 fields (aka 'gray squares'), each located one row and one column
 #       offset from a corner square
 # -i	Hints cell and prompts user for digit input, proceeds once this equals
@@ -302,7 +302,7 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
 usage = """
 Usage:
 solvesudoku.py  [-ghisv]  MATRIX_FILE
-\t-g    Treat matrix of digits as constraint by four additional squares of
+\t-g    Treats matrix of digits as constraint by four additional squares of
 \t      3 x 3 fields (aka 'gray squares'), each located one row and one column
 \t      offset from a corner square
 \t-h    Help (this output)
