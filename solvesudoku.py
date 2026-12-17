@@ -22,7 +22,7 @@
 #       3 x 3 fields (aka 'gray squares'), each located one row and one column
 #       offset from a corner square
 # -i	Hints cell and prompts user for digit input, proceeds once this equals
-#       next step chosen by tool and prints step-result highlighted 
+#       next step chosen by tool and prints step-result highlighted
 # -s	Indication of next cell that can be solved; takes <ENTER> to proceed
 # -v	Verbose output with solved fields (latest highlighted) and rationale
 #       per step/cyclus, and raised branch-level if one of a number of options
