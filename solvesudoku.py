@@ -302,10 +302,10 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
 usage = """
 Usage:
 solvesudoku.py  [-ghisv]  MATRIX_FILE
+\t-h    Help (this output)
 \t-g    Treats matrix of digits as constraint by four additional squares of
 \t      3 x 3 fields (aka 'gray squares'), each located one row and one column
 \t      offset from a corner square
-\t-h    Help (this output)
 \t-i    Hints cell and prompts user for digit input, proceeds once this equals
 \t      next step chosen by tool and prints step-result highlighted
 \t-s    Indication of next cell that can be solved; takes <ENTER> to proceed
