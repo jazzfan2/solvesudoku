@@ -7,8 +7,9 @@
 # (or cells), grouped into 9 squares of 3 x 3 fields each.
 # It does so by processing a text file with a 9-by-9 matrix of digits
 # corresponding with the given and empty fields (cells) of the problem.
-# It finds the missing digits step-by-step by backtracking, using an efficient
-# deterministic algorithm as engine.
+# It step-by-step searches for the missing digits, by applying an efficient
+# deterministic algorithm where possible, only to resort to backtracking if
+# absolutely necessary.
 #
 # Create a plain text file (MATRIX_FILE) with the given digits for fields in
 # corresponding positions, and zeros if fields are empty.
@@ -224,12 +225,12 @@ def PrintGrid(Grid, i_new, j_new, note = ""):
 
 
 # Solve current Grid, given zero count, digit option & indices of cell in question:
-def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
+def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
     Grid       = [list(x) for x in Grid]                                  # Deep copy
     DigOptGrid = [[list(group) for group in cell] for cell in DigOptGrid] # Deep copy
     # Fill given digit option in cell with given indices:
     if dig_opt > 0:
-        Grid[i_opt][j_opt] = dig_opt  # Ignore option '0' at root instance of BackTrack()
+        Grid[i_opt][j_opt] = dig_opt  # Ignore option '0' at root instance of SolveGrid()
     zerocount_prev = ZeroCount(Grid)
     global branchlevel
     while True:
@@ -265,7 +266,11 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
             if Test(Grid):
                 PrintGrid(Grid, -1, -1, "Solution:")
                 sys.exit()
-        elif zerocount == zerocount_prev:
+        elif zerocount < zerocount_prev:
+            # Less zeros then in previous cycle (e.g. if least_opt = 1 !), so start new cycle:
+            zerocount_prev = zerocount
+            continue
+        else:
             # If there is no progression within the iteration:
             for dig_opt in least_opts:
                 Grid1       = [list(x) for x in Grid]
@@ -274,12 +279,10 @@ def BackTrack(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
                 branchlevel += 1
                 PutForkNote(i_least_opts, j_least_opts, dig_opt, DigOptGrid1)
                 UpdateGrids(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1, Rationale3)
-                BackTrack(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1)
+                SolveGrid(i_least_opts, j_least_opts, dig_opt, Grid1, DigOptGrid1)
             branchlevel -= 1
             PutBackNote()
             return
-        else:
-            zerocount_prev = zerocount
 
 
 # Text printed if -h option (help) or a non-existent option has been given:
@@ -346,7 +349,7 @@ if step_modus:
     nextstep()
 
 # Solve the Grid:
-BackTrack(0, 0, 0, Grid, DigOptGrid)
+SolveGrid(0, 0, 0, Grid, DigOptGrid)
 sys.exit()
 
 
