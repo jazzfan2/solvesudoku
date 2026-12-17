@@ -1,5 +1,5 @@
 ./" Manpage for your_function
-.TH SOLVESUDOKU 1 "10 December 2026" "1.0"
+.TH SOLVESUDOKU 1 "17 December 2026" "2.0"
 .
 .
 .
@@ -18,8 +18,9 @@ solvesudoku.py solves Sudoku problems that use a matrix of 9 x 9 fields (or cell
 grouped into 9 squares of 3 x 3 fields each.
 It does so by processing a text file with a 9-by-9 matrix of digits
 corresponding with the given and empty fields (cells) of the problem.
-It step-by-step searches for the missing digits,
-by applying an efficient deterministic algorithm where possible,
+By repeated cycling through the matrix from top-row down and from left to right per row,
+the program searches for missing digits step-by-step.
+Where possible, it applies an efficient deterministic algorithm,
 only to resort to backtracking if absolutely necessary.
 .LP
 In order to use solvesudoku.py,
@@ -50,6 +51,9 @@ Print `usage' text for help.
 .IP "\fB-g\fP"
 Treat matrix of digits as constraint by four additional squares of 3 x 3 fields (aka 'gray squares'),
 each located one row and one column offset from a corner square.
+.IP "\fB-i\fP"
+Hints cell and prompts user for digit input,
+proceeds once this equals next step chosen by tool and prints step-result highlighted
 .IP "\fB-s\fP"
 Indication of next cell that can be solved; takes <ENTER> to proceed.
 .IP "\fB-p\fP"
