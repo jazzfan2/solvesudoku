@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
 # Name  : solvesudoku.py
 # Author: Rob Toscani
-# Date  : 16-12-2026
+# Date  : 17-12-2026
 # Description:
 # This program solves Sudoku problems that use a matrix of 9 x 9 fields
 # (or cells), grouped into 9 squares of 3 x 3 fields each.
 # It does so by processing a text file with a 9-by-9 matrix of digits
 # corresponding with the given and empty fields (cells) of the problem.
-# It step-by-step searches for the missing digits, by applying an efficient
-# deterministic algorithm where possible, only to resort to backtracking if
-# absolutely necessary.
+# By repeated cycling through the matrix from top-row down and from left
+# to right per row, the program searches for missing digits step-by-step.
+# Where possible, it applies an efficient deterministic algorithm,
+# only to resort to backtracking if absolutely necessary.
 #
 # Create a plain text file (MATRIX_FILE) with the given digits for fields in
 # corresponding positions, and zeros if fields are empty.
 #
 # Usage:
-# solvesudoku.py [-ghsv] MATRIX_FILE
+# solvesudoku.py [-ghisv] MATRIX_FILE
+# -h	Help (this output)
 # -g	Treat matrix of digits as constraint by four additional squares of
 #       3 x 3 fields (aka 'gray squares'), each located one row and one column
 #       offset from a corner square
-# -h	Help (this output)
+# -i	Hints cell and prompts user for digit input, proceeds once this equals
+#       next step as chosen by tool and prints step-result highlighted 
 # -s	Indication of next cell that can be solved; takes <ENTER> to proceed
 # -v	Verbose output with solved fields (latest highlighted) and rationale
-#       per step, and branch-level in case one of a number of options is being
-#       tried (fork)
+#       per step/cyclus, and raised branch-level if one of a number of options
+#       is being backtracked (fork)
 #
 ##############################################################################
 #
@@ -64,6 +67,7 @@ Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out
 
 graysquare_modus = 0
 step_modus       = 0
+input_modus      = 0
 verbose_modus    = 0
 
 separation = "|---|---|---|---|---|---|---|---|---|"
@@ -143,7 +147,16 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
               % (step, cycle, cols[j] + str(rows[i]), Grid[i][j], Rationale, branchlevel))
     elif step_modus:
         print("%d/%d Look at cell %s" % (step, cycle, cols[j] + str(rows[i])))
-    if verbose_modus:
+    elif input_modus:
+        while True:
+            try:
+                userinput = input("Enter %s digit (Ctrl-C to quit): " % \
+                                  (cols[j] + str(rows[i])))
+                if userinput == str(digit):
+                    break
+            except:
+                sys.exit()
+    if verbose_modus or input_modus:
         PrintGrid(Grid, i, j)
     if step_modus:
         if ZeroCount(Grid) == 0:
@@ -288,20 +301,22 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
 # Text printed if -h option (help) or a non-existent option has been given:
 usage = """
 Usage:
-solvesudoku.py  [-ghsv]  MATRIX_FILE
+solvesudoku.py  [-ghisv]  MATRIX_FILE
 \t-g    Treat matrix of digits as constraint by four additional squares of
 \t      3 x 3 fields (aka 'gray squares'), each located one row and one column
 \t      offset from a corner square
 \t-h    Help (this output)
+\t-i    Hints cell and prompts user for digit input, proceeds once this equals
+\t      next step as chosen by tool and prints step-result highlighted
 \t-s    Indication of next cell that can be solved; takes <ENTER> to proceed
 \t-v    Verbose output with solved fields (latest highlighted) and rationale
-\t      per step, and branch-level in case one of a number of options is being
-\t      tried (fork)
+\t      per step/cyclus, and raised branch-level if one of a number of options
+\t      is being backtracked (fork)
 """
 
 # Select option(s):
 try:
-    options, non_option_args = getopt.getopt(sys.argv[1:], 'hgsv')
+    options, non_option_args = getopt.getopt(sys.argv[1:], 'hgisv')
 except:
     print(usage)
     sys.exit()
@@ -312,10 +327,16 @@ for opt, arg in options:
         sys.exit()
     elif opt in ('-g'):
         graysquare_modus = 1
+    elif opt in ('-i'):
+        input_modus = 1
     elif opt in ('-s'):
         step_modus = 1
     elif opt in ('-v'):
         verbose_modus = 1
+
+if input_modus == 1:
+    step_modus    = 0
+    verbose_modus = 0
 
 if not len(non_option_args):
     print(usage, file=sys.stderr)
