@@ -348,10 +348,14 @@ matrix_file = non_option_args[0]
 # Retrieve the Grid from the 'matrix.txt' file:
 with open(matrix_file) as f:
     for line in f.readlines():
-        if line == '\n':
+        line = "".join(line.split())
+        if not line.isdigit() or len(line) != 9:
             continue
         # Fill Grid with digit pattern found in text matrix:
         Grid.append([int(i) for i in str(line)[0:9]])
+    if len(Grid) != 9:
+        print("Invalid input file", file=sys.stderr)
+        sys.exit()
 
 if not Test(Grid):
     print("Matrix does not comply", file=sys.stderr)
