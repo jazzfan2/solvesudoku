@@ -15,7 +15,7 @@ only to resort to backtracking if absolutely necessary.
 # How to use solvesudoku.py:
 Create a plain text file (MATRIX_FILE) with the given digits for fields in corresponding positions,
 and zeros if fields are empty.
-Do not use spaces.
+Whitespace is allowed.
 
 For example:
 
