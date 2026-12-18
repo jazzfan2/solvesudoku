@@ -21,11 +21,11 @@
 # -g	Treats matrix of digits as constraint by four additional squares of
 #       3 x 3 fields (aka 'gray squares'), each located one row and one column
 #       offset from a corner square
-# -i	Hints cell and prompts user for digit input, proceeds once this equals
+# -i	Hints field and prompts user for digit input, proceeds once this equals
 #       next step chosen by tool and prints step-result highlighted
-# -s	Indication of next cell that can be solved; takes <ENTER> to proceed
+# -s	Step mode, indicating next solvable field; takes <ENTER> to proceed
 # -v	Verbose output with solved fields (latest highlighted) and rationale
-#       per step/cyclus, and raised branch-level if one of a number of options
+#       per step/cyclus, and raised branch-level if one of a list of options
 #       is being backtracked (fork)
 #
 ##############################################################################
@@ -60,8 +60,8 @@ groupnames     = ["column", "row", "square", "gray square"]
 step           = 0
 cycle          = 1
 branchlevel    = 0
-Rationale1     = "= remaining digit, for all\nothers are in related cells"
-Rationale2     = "fits nowhere else but this\ncell in common "
+Rationale1     = "= remaining digit, as all\nothers are in related cells"
+Rationale2     = "fits in no other cell\nin common "
 Rationale3     = "filled in as chosen digit\noption"
 Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out of"
 
@@ -146,12 +146,12 @@ def UpdateGrids(i, j, digit, Grid, DigOptGrid, Rationale):
         print("%d/%d%3s%3d %s (level %d):" \
               % (step, cycle, cols[j] + str(rows[i]), Grid[i][j], Rationale, branchlevel))
     elif step_modus:
-        print("%d/%d Look at cell %s" % (step, cycle, cols[j] + str(rows[i])))
+        print("%d/%d Look at cell %s" % (step, cycle, COLOR + cols[j] + str(rows[i]) + PREVCOLOR))
     elif input_modus:
         while True:
             try:
                 userinput = input("Enter %s digit (Ctrl-C to quit): " % \
-                                  (cols[j] + str(rows[i])))
+                                  (COLOR + cols[j] + str(rows[i]) + PREVCOLOR))
                 if userinput == str(digit):
                     break
             except:
@@ -303,15 +303,17 @@ usage = """
 Usage:
 solvesudoku.py  [-ghisv]  MATRIX_FILE
 \t-h    Help (this output)
-\t-g    Treats matrix of digits as constraint by four additional squares of
-\t      3 x 3 fields (aka 'gray squares'), each located one row and one column
-\t      offset from a corner square
-\t-i    Hints cell and prompts user for digit input, proceeds once this equals
-\t      next step chosen by tool and prints step-result highlighted
-\t-s    Indication of next cell that can be solved; takes <ENTER> to proceed
-\t-v    Verbose output with solved fields (latest highlighted) and rationale
-\t      per step/cyclus, and raised branch-level if one of a number of options
-\t      is being backtracked (fork)
+\t-g    Treats matrix of digits as constraint by four additional
+\t      squares of 3x3 fields (aka 'gray squares'), each located
+\t      one row and one column offset from a corner square
+\t-i    Hints field and prompts user for digit input, proceeds
+\t      once this equals next step chosen by tool and prints
+\t      step-result highlighted
+\t-s    Step mode, indicating next solvable field; takes <ENTER>
+\t      to proceed
+\t-v    Verbose output with solved fields (latest highlighted)
+\t      and rationale per step/cyclus, and raised branch-level
+\t      if one of a list of options is being backtracked (fork)
 """
 
 # Select option(s):

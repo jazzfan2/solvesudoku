@@ -39,11 +39,11 @@ Options:
 	-g	Treats matrix of digits as constraint by four additional squares of 3 x 3
 	    fields (aka 'gray squares'), each located one row and one column offset from
 	    a corner square
-	-i	Hints cell and prompts user for digit input, proceeds once this equals next
+	-i	Hints field and prompts user for digit input, proceeds once this equals next
 	    step chosen by tool and prints step-result highlighted
-	-s	Indication of next cell that can be solved; takes <ENTER> to proceed
+	-s	Step mode, indicating next solvable field; takes <ENTER> to proceed
 	-v	Verbose output with solved fields (latest highlighted) and rationale per step,
-        and branch-level in case one of a number of options is being tried (fork)
+        and branch-level in case one of a list of options is being tried (fork)
 
 
 # Author:
