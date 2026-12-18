@@ -60,10 +60,10 @@ groupnames     = ["column", "row", "square", "gray square"]
 step           = 0
 cycle          = 1
 branchlevel    = 0
-Rationale1     = "= remaining digit, as all\nothers are in related cells"
-Rationale2     = "fits in no other cell\nin common "
-Rationale3     = "filled in as chosen digit\noption"
-Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out of"
+Rationale1     = "remaining digit, all\nother are in related cells"
+Rationale2     = "fits in no other\ncell in common "
+Rationale3     = "filled in as\nchosen digit option "
+Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out of %s:\n"
 
 graysquare_modus = 0
 step_modus       = 0
@@ -220,7 +220,7 @@ def PutBackNote():
 def PutForkNote(i,j,digit, DigOptGrid):
     if verbose_modus:
         global branchlevel
-        print(Forknote % (branchlevel, cols[j] + str(rows[i]), str(digit)), DigOptGrid[i][j], "\n")
+        print(Forknote % (branchlevel, cols[j] + str(rows[i]), str(digit), str(DigOptGrid[i][j])))
 
 
 def PrintGrid(Grid, i_new, j_new, note = ""):
@@ -248,7 +248,7 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
     global branchlevel
     while True:
         # Initialize least options set to all 9 digits:
-        least_opts = set([x for x in range(1,10)])
+        least_opts = set([x for x in range(0,10)])
         # Loop though all remaining zero cells:
         for (i, j) in [(i, j) for i in range(9) for j in range(9) if Grid[i][j] == 0]:
             # If there are no options, stop recursion:
@@ -285,7 +285,7 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
             continue
         else:
             # If there is no progression within the iteration:
-            for dig_opt in least_opts:
+            for dig_opt in sorted(least_opts):
                 Grid1       = [list(x) for x in Grid]
                 DigOptGrid1 = [[list(group) for group in cell] for cell in DigOptGrid]
                 # Fork to recursions with each digit option of cell w/ least option count:
