@@ -63,7 +63,7 @@ branchlevel    = 0
 Rationale1     = "remaining digit, all\nother are in related cells"
 Rationale2     = "fits in no other\ncell in common "
 Rationale3     = "filled in as\nchosen digit option "
-Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s out of %s:\n"
+Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s of %s:\n"
 
 graysquare_modus = 0
 step_modus       = 0
@@ -130,7 +130,7 @@ def UpdateDigOpts(i, j, Grid, DigOptGrid):
             if Grid[x][y] == 0 and digit in DigOptGrid[x][y]:
                 DigOptGrid[x][y].remove(digit)
                 if len(DigOptGrid[x][y]) == 0: # At least one cell w/ no options, so dead end!
-                    DigOptGrid[0][0] = [0]     # Symbolizes that this options-grid is rejected
+                    DigOptGrid[0][0] = {0}     # Symbolizes that this options-grid is rejected
                     return
 
 
@@ -240,7 +240,7 @@ def PrintGrid(Grid, i_new, j_new, note = ""):
 # Solve current Grid, given zero count, digit option & indices of cell in question:
 def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
     Grid       = [list(x) for x in Grid]                                  # Deep copy
-    DigOptGrid = [[list(group) for group in cell] for cell in DigOptGrid] # Deep copy
+    DigOptGrid = [[set(group) for group in cell] for cell in DigOptGrid]  # Deep copy
     # Fill given digit option in cell with given indices:
     if dig_opt > 0:
         Grid[i_opt][j_opt] = dig_opt  # Ignore option '0' at root instance of SolveGrid()
@@ -259,7 +259,7 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
             # Otherwise find which digit fits the cell:
             SolveCell(i, j, Grid, DigOptGrid)
             # If any other cell has now lost all of its options, stop recursion:
-            if DigOptGrid[0][0] == [0]:  # Option '0' at (0,0) means rejected!
+            if DigOptGrid[0][0] == {0}:  # '0' as fake-option at (0,0) means rejected!
                 branchlevel -= 1
                 PutBackNote()
                 return
@@ -287,7 +287,7 @@ def SolveGrid(i_opt, j_opt, dig_opt, Grid, DigOptGrid):
             # If there is no progression within the iteration:
             for dig_opt in sorted(least_opts):
                 Grid1       = [list(x) for x in Grid]
-                DigOptGrid1 = [[list(group) for group in cell] for cell in DigOptGrid]
+                DigOptGrid1 = [[set(group) for group in cell] for cell in DigOptGrid]
                 # Fork to recursions with each digit option of cell w/ least option count:
                 branchlevel += 1
                 PutForkNote(i_least_opts, j_least_opts, dig_opt, DigOptGrid1)
