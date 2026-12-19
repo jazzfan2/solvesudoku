@@ -62,7 +62,7 @@ cycle          = 1
 branchlevel    = 0
 Rationale1     = "remaining digit, all\nother are in related cells"
 Rationale2     = "fits in no other\ncell in common "
-Rationale3     = "filled in as\nchosen digit option "
+Rationale3     = "filled in as\nchosen digit option"
 Forknote       = "Fork to branch-level %d at cell %-2s\nwith digit option %s of %s:\n"
 
 graysquare_modus = 0
